@@ -147,6 +147,28 @@ except Exception as e:
     print(f"Hardware ID validation failed: {e}")
 ```
 
+### Device Activation
+
+Products set to explicit activation require the device to activate before validation succeeds. Store the returned `activationToken`; deactivation needs it.
+
+```python
+from licensechain import Client
+
+client = Client("your-api-key")
+
+# Activate this device (hardware ID defaults to this machine when omitted)
+activation = client.licenses.activate("LICENSE-KEY-HERE", label="Office laptop")
+print("Activation token:", activation["activationToken"])
+
+# Validate as usual once the device is activated
+print(client.licenses.validate("LICENSE-KEY-HERE"))
+
+# Release the device, for example before moving to a new machine
+client.licenses.deactivate("LICENSE-KEY-HERE", activation["activationToken"])
+```
+
+The async `LicenseChainClient` offers the same calls as `activate_device` and `deactivate_device`. `activate_license` is unrelated: it changes the license status.
+
 ### Webhook Integration
 
 ```python

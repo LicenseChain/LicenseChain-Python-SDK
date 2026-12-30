@@ -76,6 +76,35 @@ class LicenseService:
             payload['hwuid'] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
         return self.api_client.post('/licenses/verify', payload)
     
+    def activate(
+        self, license_key: str, hwuid: Optional[str] = None, label: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """Bind this device with POST /licenses/activate.
+
+        Needed before validate succeeds when the product uses explicit activation.
+        Retrying the same key and device returns the same activation_token. Uses the
+        default hardware ID when hwuid is omitted, like validate.
+        """
+        validate_not_empty(license_key, 'license_key')
+        payload: Dict[str, Any] = {'key': license_key}
+        if hwuid and hwuid.strip():
+            payload['hwuid'] = hwuid.strip()
+        else:
+            raw = f"licensechain|python|{socket.gethostname()}|{platform.system()}|{platform.machine()}"
+            payload['hwuid'] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        if label and label.strip():
+            payload['label'] = label.strip()
+        return self.api_client.post('/licenses/activate', payload)
+
+    def deactivate(self, license_key: str, activation_token: str, hwuid: Optional[str] = None) -> Dict[str, Any]:
+        """Release a device activated by activate(), using its activation_token."""
+        validate_not_empty(license_key, 'license_key')
+        validate_not_empty(activation_token, 'activation_token')
+        payload: Dict[str, Any] = {'key': license_key, 'activationToken': activation_token.strip()}
+        if hwuid and hwuid.strip():
+            payload['hwuid'] = hwuid.strip()
+        return self.api_client.post('/licenses/deactivate', payload)
+
     def list_user_licenses(self, user_id: str, page: Optional[int] = None, limit: Optional[int] = None) -> Dict[str, Any]:
         """List licenses for a user."""
         validate_not_empty(user_id, 'user_id')

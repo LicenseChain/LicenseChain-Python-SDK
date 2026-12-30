@@ -464,6 +464,32 @@ class LicenseChainClient:
             payload["hwuid"] = self._default_hwuid()
         return await self._post("/licenses/verify", payload)
 
+    async def activate_device(
+        self, license_key: str, hwuid: Optional[str] = None, label: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Bind this device with POST /v1/licenses/activate.
+
+        Needed before validate_license succeeds when the product uses explicit activation.
+        Retrying the same key and device returns the same ``activationToken``. Uses the default
+        hardware ID when ``hwuid`` is omitted, like validate_license. Store the token:
+        deactivate_device needs it. This differs from activate_license, which changes license status.
+        """
+        payload: Dict[str, Any] = {"key": license_key}
+        payload["hwuid"] = hwuid.strip() if hwuid and hwuid.strip() else self._default_hwuid()
+        if label and label.strip():
+            payload["label"] = label.strip()
+        return await self._post("/licenses/activate", payload)
+
+    async def deactivate_device(
+        self, license_key: str, activation_token: str, hwuid: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """Release a device activated by activate_device, using its ``activationToken``."""
+        payload: Dict[str, Any] = {"key": license_key, "activationToken": activation_token}
+        if hwuid and hwuid.strip():
+            payload["hwuid"] = hwuid.strip()
+        return await self._post("/licenses/deactivate", payload)
+
     def _default_hwuid(self) -> str:
         raw = f"licensechain|python|{socket.gethostname()}|{platform.system()}|{platform.machine()}"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
