@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-30
+
+- Added `activate` / `activate_device` and `deactivate` / `deactivate_device` helpers for `POST /v1/licenses/activate` and `POST /v1/licenses/deactivate`.
+
 ## [1.1.6] - 2026-10-20
 
 - Raised minimum floors for `requests`, `pydantic`, `cryptography`, and `PyJWT` to patched Dependabot ranges.
